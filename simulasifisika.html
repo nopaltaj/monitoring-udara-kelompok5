@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelompok 5 — Monitoring Udara Real Time</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #EEF1FC;
+      color: #0F172A;
+    }
+    .landing-mesh {
+      background-color: #F4F6FF;
+      background-image:
+        radial-gradient(at 12% 18%, rgba(79, 114, 244, 0.16) 0px, transparent 48%),
+        radial-gradient(at 88% 15%, rgba(56, 189, 248, 0.18) 0px, transparent 45%),
+        radial-gradient(at 82% 85%, rgba(129, 140, 248, 0.22) 0px, transparent 50%),
+        radial-gradient(at 18% 85%, rgba(171, 185, 248, 0.20) 0px, transparent 48%);
+    }
+    .bento-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 26px;
+      box-shadow: 0 10px 30px rgba(79, 114, 244, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(79, 114, 244, 0.11);
+    }
+    .nav-btn { transition: all 0.2s ease; color: #1E293B; }
+    .nav-btn:hover { background-color: #E2E7FB; }
+    .nav-btn.active { background-color: #ABB9F8; color: #FFFFFF; font-weight: 700; }
+    .card-soft { background: #FFFFFF; border-radius: 22px; box-shadow: 0 4px 20px rgba(79, 114, 244, 0.04); }
+    .v-track { width: 12px; height: 112px; background-color: #E5E9F8; border-radius: 999px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+    .v-fill { width: 100%; background-color: #4F72F4; border-radius: 999px; transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- ================= PAGE 1: LANDING PAGE BENTO SPLIT ================= -->
+  <div id="landing-page" class="landing-mesh w-full min-h-screen flex items-center justify-center p-5 md:p-10">
+    <div class="w-full max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 px-1">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#4F72F4] text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-[#4F72F4]/25">5</div>
+          <div>
+            <div class="text-sm font-extrabold text-[#0F172A]">Kelompok 5 • IoT Project</div>
+            <div class="text-[11px] font-semibold text-slate-500">ESP32 • Sensor BMP280 • OLED Display</div>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-2 rounded-full border border-[#DCE2FA] text-xs font-bold text-[#4F72F4] shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-[#4F72F4] animate-ping"></span>
+          <span>Telemetri Web Server Siap</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 bento-card p-8 md:p-11 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-14 -top-14 w-56 h-56 rounded-full bg-gradient-to-br from-[#4F72F4]/15 to-[#38BDF8]/10 pointer-events-none"></div>
+          <div>
+            <span class="inline-block px-3.5 py-1.5 rounded-xl bg-[#EEF2FF] text-[#4F72F4] text-xs font-extrabold tracking-wide mb-5">
+              SISTEM TELEMETRI NIRKABEL
+            </span>
+            <h1 class="text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#0F172A] leading-[1.14] tracking-tight mb-4">
+              Monitoring Udara <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#4F72F4] to-[#0EA5E9]">Real-Time</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mb-8">
+              Platform pemantauan parameter lingkungan (temperatur udara, kelembapan relatif, dan tekanan barometrik) secara langsung berbasis mikrokontroler <strong>ESP32</strong>, sensor <strong>BMP280</strong>, layar <strong>OLED</strong>, dan antarmuka <strong>Web Server</strong> lokal.
+            </p>
+          </div>
+
+          <div>
+            <div class="grid grid-cols-3 gap-3 mb-8">
+              <div class="rounded-2xl bg-[#F5F7FF] border border-[#E3E8FC] p-3.5">
+                <div class="text-[11px] font-bold text-slate-400">Parameter 01</div>
+                <div class="text-sm md:text-base font-extrabold text-[#0F172A] mt-0.5">Temperatur</div>
+                <div class="text-xs font-bold text-[#4F72F4]">Satuan °C</div>
+              </div>
+              <div class="rounded-2xl bg-[#F5F7FF] border border-[#E3E8FC] p-3.5">
+                <div class="text-[11px] font-bold text-slate-400">Parameter 02</div>
+                <div class="text-sm md:text-base font-extrabold text-[#0F172A] mt-0.5">Kelembapan</div>
+                <div class="text-xs font-bold text-[#0EA5E9]">Satuan %</div>
+              </div>
+              <div class="rounded-2xl bg-[#F5F7FF] border border-[#E3E8FC] p-3.5">
+                <div class="text-[11px] font-bold text-slate-400">Parameter 03</div>
+                <div class="text-sm md:text-base font-extrabold text-[#0F172A] mt-0.5">Tekanan</div>
+                <div class="text-xs font-bold text-[#6366F1]">Satuan hPa</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <button onclick="startDashboard()" class="px-8 py-4 bg-gradient-to-r from-[#4F72F4] to-[#3B5BDB] hover:from-[#3B5BDB] hover:to-[#2F4BC4] text-white font-extrabold text-base rounded-2xl shadow-lg shadow-[#4F72F4]/30 transition-all inline-flex items-center gap-3 cursor-pointer">
+                Mulai Monitoring <span class="text-xl leading-none">→</span>
+              </button>
+              <div class="text-xs font-semibold text-slate-500">
+                <div>• Grafik Live &amp; Ekspor Excel (.xlsx)</div>
+                <div>• Sinkronisasi OLED + Web Browser</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-6">
+          <div class="bento-card p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-extrabold text-[#0F172A]">Anggota Kelompok 5</h2>
+                <span class="px-2.5 py-1 rounded-lg bg-[#EEF2FF] text-[#4F72F4] text-[11px] font-extrabold">5 Anggota</span>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F8FAFF] border border-[#E8EDFD]">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4F72F4] to-[#7491F2] text-white font-extrabold text-xs flex items-center justify-center shrink-0">NT</div>
+                  <div class="text-sm font-bold text-[#1E293B]">Nauval Taj Dhiya A</div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F8FAFF] border border-[#E8EDFD]">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#38BDF8] text-white font-extrabold text-xs flex items-center justify-center shrink-0">KI</div>
+                  <div class="text-sm font-bold text-[#1E293B]">Kevin Imanuel</div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F8FAFF] border border-[#E8EDFD]">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#818CF8] text-white font-extrabold text-xs flex items-center justify-center shrink-0">FO</div>
+                  <div class="text-sm font-bold text-[#1E293B]">Francis Olivian</div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F8FAFF] border border-[#E8EDFD]">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#60A5FA] text-white font-extrabold text-xs flex items-center justify-center shrink-0">GF</div>
+                  <div class="text-sm font-bold text-[#1E293B]">Gibran Fauzan</div>
+                </div>
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F8FAFF] border border-[#E8EDFD]">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4338CA] to-[#6366F1] text-white font-extrabold text-xs flex items-center justify-center shrink-0">KZ</div>
+                  <div class="text-sm font-bold text-[#1E293B]">Khalef zizou</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-[26px] bg-gradient-to-r from-[#4F72F4] to-[#6D8AF8] p-6 text-white shadow-lg shadow-[#4F72F4]/20">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-100 mb-2">Arsitektur Perangkat</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5">
+                <div class="text-xs font-extrabold">ESP32</div>
+                <div class="text-[10px] text-blue-100">WiFi &amp; Server</div>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5">
+                <div class="text-xs font-extrabold">BMP280</div>
+                <div class="text-[10px] text-blue-100">Sensor I2C</div>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5">
+                <div class="text-xs font-extrabold">OLED 0.96"</div>
+                <div class="text-[10px] text-blue-100">Display Lokal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PAGE 2: MAIN DASHBOARD + BURGER MENU ================= -->
+  <div id="main-dashboard" class="hidden w-full flex-1 flex flex-col md:flex-row relative">
+
+    <!-- MOBILE TOP NAVBAR (MUNCUL DI HP) -->
+    <header class="md:hidden bg-white border-b border-[#E3E7F7] px-5 py-3.5 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-[#ABB9F8] text-white font-extrabold text-base flex items-center justify-center">5</div>
+        <span class="font-extrabold text-[16px] text-[#111827]">Kelompok 5</span>
+      </div>
+      <button onclick="toggleSidebar()" aria-label="Buka Menu" class="p-2 rounded-xl bg-[#EEF1FC] hover:bg-[#E2E7FB] text-[#1E293B] focus:outline-none cursor-pointer">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- OVERLAY GELAP SAAT BURGER MENU TERBUKA DI HP -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR (SLIDE-OVER DI HP, TETAP DI DESKTOP) -->
+    <aside id="sidebarDrawer" class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E3E7F7] flex flex-col justify-between p-6 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 ease-in-out shrink-0">
+      <div>
+        <div class="flex items-center justify-between mb-10">
+          <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-lg bg-[#ABB9F8] text-white font-extrabold text-lg flex items-center justify-center">5</div>
+            <span class="font-extrabold text-[17px] text-[#111827]">Kelompok 5</span>
+          </div>
+          <!-- Tombol Tutup (X) khusus HP -->
+          <button onclick="toggleSidebar()" aria-label="Tutup Menu" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-[#EEF1FC] cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-2">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active text-left px-4 py-2.5 rounded-xl text-[14px] font-bold cursor-pointer">Dashboard</button>
+          <button onclick="switchTab('grafik')" id="nav-grafik" class="nav-btn text-left px-4 py-2.5 rounded-xl text-[14px] font-bold cursor-pointer">Grafik Monitoring</button>
+          <button onclick="switchTab('riwayat')" id="nav-riwayat" class="nav-btn text-left px-4 py-2.5 rounded-xl text-[14px] font-bold cursor-pointer">Riwayat Data</button>
+          <button onclick="switchTab('excel')" id="nav-excel" class="nav-btn text-left px-4 py-2.5 rounded-xl text-[14px] font-bold cursor-pointer">Excel</button>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-[#EEF1FC] text-[12px] text-slate-400">
+        <div class="font-bold text-slate-600 mb-1">Anggota Kelompok 5</div>
+        <div>Nauval Taj Dhiya A • Kevin Imanuel</div>
+        <div>Francis Olivian • Gibran • Khalef</div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 p-6 md:p-10 max-w-[1220px]">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+        <h1 id="pageTitle" class="text-2xl md:text-[28px] font-extrabold text-[#111827]">Monitoring Udara</h1>
+        <div class="flex items-center gap-2.5">
+          <button onclick="backToLanding()" class="bg-white hover:bg-[#E2E7FB] px-3.5 py-2 rounded-full border border-[#DCE2FA] text-xs font-bold text-slate-600 transition cursor-pointer">
+            ← Halaman Awal
+          </button>
+          <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-[#DCE2FA] text-xs font-semibold text-slate-600">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#34D399] animate-pulse"></span>
+            <span>Realtime terhubung</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="card-soft p-6 flex justify-between items-stretch min-h-[175px]">
+            <div class="flex flex-col justify-between">
+              <h2 class="text-[17px] font-extrabold leading-snug">Temperature<br>Udara</h2>
+              <div class="mt-4 flex items-baseline gap-1">
+                <span id="valTemp" class="text-[44px] font-extrabold leading-none">--</span>
+                <span class="text-base font-bold text-slate-400">°c</span>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between items-end">
+              <span class="text-[10px] font-bold text-slate-400">50 °c</span>
+              <div class="flex items-end gap-2 mt-2">
+                <span class="text-[10px] font-bold text-slate-400">0 °c</span>
+                <div class="v-track"><div id="barTemp" class="v-fill" style="height: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-soft p-6 flex justify-between items-stretch min-h-[175px]">
+            <div class="flex flex-col justify-between">
+              <h2 class="text-[17px] font-extrabold leading-snug">Kelembapan<br>Relatif</h2>
+              <div class="mt-4 flex items-baseline gap-1">
+                <span id="valHum" class="text-[44px] font-extrabold leading-none">--</span>
+                <span class="text-base font-bold text-slate-400">%</span>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between items-end">
+              <span class="text-[10px] font-bold text-slate-400">100 %</span>
+              <div class="flex items-end gap-2 mt-2">
+                <span class="text-[10px] font-bold text-slate-400">0 %</span>
+                <div class="v-track"><div id="barHum" class="v-fill" style="height: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-soft p-6 flex justify-between items-stretch min-h-[175px]">
+            <div class="flex flex-col justify-between">
+              <h2 class="text-[17px] font-extrabold leading-snug">Tekanan<br>Barometrik</h2>
+              <div class="mt-4 flex items-baseline gap-1">
+                <span id="valPres" class="text-[44px] font-extrabold leading-none">--</span>
+                <span class="text-base font-bold text-slate-400">hpa</span>
+              </div>
+            </div>
+            <div class="flex flex-col justify-between items-end">
+              <span class="text-[10px] font-bold text-slate-400">1100 hpa</span>
+              <div class="flex items-end gap-2 mt-2">
+                <span class="text-[10px] font-bold text-slate-400">300 hpa</span>
+                <div class="v-track"><div id="barPres" class="v-fill" style="height: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 card-soft p-6">
+            <h3 class="text-[18px] font-extrabold mb-4">Riwayat Monitoring</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-bold text-slate-800 border-b border-[#E5E9F8]">
+                    <th class="pb-2.5">No</th>
+                    <th class="pb-2.5">Temperature</th>
+                    <th class="pb-2.5">Kelembapan</th>
+                    <th class="pb-2.5">Tekanan Barometrik</th>
+                    <th class="pb-2.5">Waktu Diambil</th>
+                  </tr>
+                </thead>
+                <tbody id="miniHistoryBody" class="divide-y divide-[#EEF1FC] text-[12px] font-semibold text-slate-600"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="lg:col-span-4 rounded-[22px] bg-[#ABB9F8] p-8 flex items-center justify-center text-center min-h-[240px]">
+            <p class="text-white text-[28px] font-extrabold leading-[1.28]">Cek Suhu<br>Setiap<br>Saat</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GRAFIK MONITORING -->
+      <section id="tab-grafik" class="hidden space-y-6">
+        <div class="card-soft p-6">
+          <div class="flex justify-between mb-3"><h3 class="font-extrabold">Grafik Perubahan Temperatur</h3><span class="text-xs font-bold text-[#4F72F4]">°C</span></div>
+          <div class="h-56"><canvas id="chartTemp"></canvas></div>
+        </div>
+        <div class="card-soft p-6">
+          <div class="flex justify-between mb-3"><h3 class="font-extrabold">Grafik Perubahan Kelembapan</h3><span class="text-xs font-bold text-[#4F72F4]">%</span></div>
+          <div class="h-56"><canvas id="chartHum"></canvas></div>
+        </div>
+        <div class="card-soft p-6">
+          <div class="flex justify-between mb-3"><h3 class="font-extrabold">Grafik Perubahan Tekanan Barometrik</h3><span class="text-xs font-bold text-[#4F72F4]">hPa</span></div>
+          <div class="h-56"><canvas id="chartPres"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RIWAYAT DATA -->
+      <section id="tab-riwayat" class="hidden">
+        <div class="card-soft p-6 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-[11px] font-bold uppercase text-slate-500 border-b border-[#E5E9F8]">
+                <th class="py-3">No</th><th class="py-3">Temperature (°C)</th><th class="py-3">Kelembapan (%)</th><th class="py-3">Tekanan (hPa)</th><th class="py-3">Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="fullHistoryBody" class="divide-y divide-[#EEF1FC] text-sm font-semibold"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXCEL -->
+      <section id="tab-excel" class="hidden">
+        <div class="card-soft p-8 max-w-xl">
+          <h3 class="text-lg font-extrabold mb-2">Download Riwayat Data BMP280 (.xlsx)</h3>
+          <p class="text-sm text-slate-500 mb-6">Unduh seluruh log pembacaan sensor dari sesi monitoring ini ke dalam format Microsoft Excel.</p>
+          <button onclick="downloadExcel()" class="px-6 py-3 rounded-xl bg-[#4F72F4] hover:bg-[#3B5EE0] text-white font-bold text-sm cursor-pointer">Download Excel (.xlsx)</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const titles = { dashboard: 'Monitoring Udara', grafik: 'Grafik Monitoring', riwayat: 'Riwayat Data', excel: 'Download Excel' };
+    let records = [];
+    let simTemp = 26.2, simHum = 65.0, simPres = 936.8;
+
+    function toggleSidebar() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const overlay = document.getElementById('sidebarOverlay');
+      const isClosed = drawer.classList.contains('-translate-x-full');
+      if (isClosed) {
+        drawer.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function startDashboard() {
+      document.getElementById('landing-page').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+      [cTemp, cHum, cPres].forEach(ch => ch.resize());
+    }
+
+    function backToLanding() {
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('landing-page').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'grafik', 'riwayat', 'excel'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('pageTitle').textContent = titles[tab];
+      if (tab === 'grafik') [cTemp, cHum, cPres].forEach(ch => ch.resize());
+
+      // Tutup otomatis drawer burger menu saat tab dipilih di HP
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebarDrawer').classList.add('-translate-x-full');
+        document.getElementById('sidebarOverlay').classList.add('hidden');
+      }
+    }
+
+    function createChart(id) {
+      const ctx = document.getElementById(id).getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 220);
+      grad.addColorStop(0, 'rgba(79, 114, 244, 0.25)');
+      grad.addColorStop(1, 'rgba(79, 114, 244, 0.0)');
+      return new Chart(ctx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ data: [], borderColor: '#4F72F4', backgroundColor: grad, borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.35 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#EEF1FC' } } } }
+      });
+    }
+
+    const cTemp = createChart('chartTemp'), cHum = createChart('chartHum'), cPres = createChart('chartPres');
+
+    function updateDummyData() {
+      simTemp = Math.min(35, Math.max(21, simTemp + (Math.random() - 0.48) * 0.35));
+      simHum = Math.min(90, Math.max(45, simHum + (Math.random() - 0.5) * 1.1));
+      simPres = Math.min(1015, Math.max(928, simPres + (Math.random() - 0.5) * 0.3));
+
+      const now = new Date().toLocaleTimeString('id-ID');
+      document.getElementById('valTemp').textContent = simTemp.toFixed(1);
+      document.getElementById('valHum').textContent = simHum.toFixed(0);
+      document.getElementById('valPres').textContent = simPres.toFixed(1);
+
+      document.getElementById('barTemp').style.height = Math.min(100, Math.max(0, (simTemp / 50) * 100)) + '%';
+      document.getElementById('barHum').style.height = Math.min(100, Math.max(0, simHum)) + '%';
+      document.getElementById('barPres').style.height = Math.min(100, Math.max(0, ((simPres - 300) / 800) * 100)) + '%';
+
+      records.unshift({ temp: simTemp.toFixed(2), hum: simHum.toFixed(2), pres: simPres.toFixed(2), time: now });
+      if (records.length > 100) records.pop();
+
+      document.getElementById('miniHistoryBody').innerHTML = records.slice(0, 6).map((r, i) => `
+        <tr><td class="py-2">${i + 1}</td><td class="py-2">${r.temp} °c</td><td class="py-2">${r.hum} %</td><td class="py-2">${r.pres} hpa</td><td class="py-2">${r.time}</td></tr>
+      `).join('');
+
+      document.getElementById('fullHistoryBody').innerHTML = records.map((r, i) => `
+        <tr><td class="py-2.5">${i + 1}</td><td class="py-2.5 text-[#4F72F4]">${r.temp}</td><td class="py-2.5">${r.hum}</td><td class="py-2.5">${r.pres}</td><td class="py-2.5 text-slate-500">${r.time}</td></tr>
+      `).join('');
+
+      [cTemp, cHum, cPres].forEach((ch, idx) => {
+        const val = idx === 0 ? simTemp : (idx === 1 ? simHum : simPres);
+        ch.data.labels.push(now);
+        ch.data.datasets[0].data.push(val);
+        if (ch.data.labels.length > 25) { ch.data.labels.shift(); ch.data.datasets[0].data.shift(); }
+        ch.update('none');
+      });
+    }
+
+    function downloadExcel() {
+      const rows = records.map((r, i) => ({ No: i + 1, 'Temperatur (°C)': Number(r.temp), 'Kelembapan (%)': Number(r.hum), 'Tekanan (hPa)': Number(r.pres), Waktu: r.time }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data_BMP280');
+      XLSX.writeFile(wb, 'Monitoring_Udara_Kelompok5.xlsx');
+    }
+
+    for (let i = 0; i < 6; i++) updateDummyData();
+    setInterval(updateDummyData, 1500);
+  </script>
+</body>
+</html>
